@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HTML & CSS Pro Kvíz (17 kérdés + Kódkiegészítés)</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
+
+        :root {
+            --bg-dark: #090d16;
+            --bg-gradient: radial-gradient(circle at 15% 50%, rgba(56, 189, 248, 0.12), transparent 35%),
+                           radial-gradient(circle at 85% 30%, rgba(168, 85, 247, 0.14), transparent 35%);
+            --glass-bg: rgba(17, 24, 39, 0.72);
+            --glass-border: rgba(255, 255, 255, 0.09);
+            --glass-hover: rgba(30, 41, 59, 0.85);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-cyan: #38bdf8;
+            --accent-purple: #a855f7;
+            --accent-pink: #ec4899;
+            --easy-color: #10b981;
+            --medium-color: #f59e0b;
+            --hard-color: #ef4444;
+            --correct-bg: rgba(16, 185, 129, 0.16);
+            --correct-border: #10b981;
+            --wrong-bg: rgba(239, 68, 68, 0.16);
+            --wrong-border: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-dark);
+            background-image: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+            line-height: 1.6;
+            padding: 2.5rem 1rem;
+        }
+
+        .container {
+            max-width: 820px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.35rem 0.9rem;
+            border-radius: 9999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            background: rgba(56, 189, 248, 0.12);
+            color: var(--accent-cyan);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            margin-bottom: 1rem;
+        }
+
+        header h1 {
+            font-size: clamp(2rem, 4vw, 2.8rem);
+            font-weight: 800;
+            background: linear-gradient(135deg, #38bdf8 0%, #a855f7 50%, #ec4899 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1.05rem;
+        }
+
+        /* Nehézségi szint választó */
+        .difficulty-selector {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 2.25rem;
+        }
+
+        @media (max-width: 600px) {
+            .difficulty-selector {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .diff-btn {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 1.25rem 1rem;
+            color: var(--text-main);
+            cursor: pointer;
+            text-align: left;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .diff-btn:hover {
+            transform: translateY(-3px);
+            background: var(--glass-hover);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .diff-btn .diff-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 0.3rem;
+        }
+
+        .diff-btn .diff-desc {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .diff-btn[data-level="easy"].active {
+            border-color: var(--easy-color);
+            box-shadow: 0 0 25px rgba(16, 185, 129, 0.2);
+            background: linear-gradient(145deg, rgba(16, 185, 129, 0.15), rgba(17, 24, 39, 0.85));
+        }
+
+        .diff-btn[data-level="medium"].active {
+            border-color: var(--medium-color);
+            box-shadow: 0 0 25px rgba(245, 158, 11, 0.2);
+            background: linear-gradient(145deg, rgba(245, 158, 11, 0.15), rgba(17, 24, 39, 0.85));
+        }
+
+        .diff-btn[data-level="hard"].active {
+            border-color: var(--hard-color);
+            box-shadow: 0 0 25px rgba(239, 68, 68, 0.2);
+            background: linear-gradient(145deg, rgba(239, 68, 68, 0.15), rgba(17, 24, 39, 0.85));
+        }
+
+        /* Haladásjelző sáv */
+        .progress-wrapper {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+            margin-bottom: 1.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .progress-bar-bg {
+            flex: 1;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+            border-radius: 999px;
+            transition: width 0.35s ease;
+        }
+
+        .progress-text {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        /* Kérdés kártyák */
+        .question-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 18px;
+            padding: 1.75rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .q-type-tag {
+            display: inline-block;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            padding: 0.2rem 0.6rem;
+            border-radius: 6px;
+            margin-bottom: 0.65rem;
+            background: rgba(168, 85, 247, 0.16);
+            color: #d8b4fe;
+            border: 1px solid rgba(168, 85, 247, 0.3);
+        }
+
+        .question-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 1.25rem;
+            color: #f1f5f9;
+        }
+
+        code {
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            padding: 0.15rem 0.45rem;
+            border-radius: 6px;
+            font-family: 'JetBrains Mono', Consolas, monospace;
+            font-size: 0.88em;
+            color: #38bdf8;
+        }
+
+        /* Feleletválasztós opciók */
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            padding: 0.9rem 1.15rem;
+            background: rgba(15, 23, 42, 0.55);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .option-label:hover {
+            background: rgba(30, 41, 59, 0.85);
+            border-color: rgba(168, 85, 247, 0.45);
+            transform: translateX(4px);
+        }
+
+        .option-label input[type="radio"] {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 1.2rem;
+            height: 1.2rem;
+            border: 2px solid var(--text-muted);
+            border-radius: 50%;
+            display: grid;
+            place-content: center;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+        }
+
+        .option-label input[type="radio"]::before {
+            content: "";
+            width: 0.6rem;
+            height: 0.6rem;
+            border-radius: 50%;
+            transform: scale(0);
+            transition: 0.15s transform ease-in-out;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+        }
+
+        .option-label input[type="radio"]:checked {
+            border-color: var(--accent-cyan);
+        }
+
+        .option-label input[type="radio"]:checked::before {
+            transform: scale(1);
+        }
+
+        .option-label:has(input[type="radio"]:checked) {
+            border-color: rgba(56, 189, 248, 0.5);
+            background: rgba(56, 189, 248, 0.08);
+        }
+
+        .option-label.correct {
+            background: var(--correct-bg) !important;
+            border-color: var(--correct-border) !important;
+            color: #6ee7b7;
+            font-weight: 500;
+        }
+
+        .option-label.wrong {
+            background: var(--wrong-bg) !important;
+            border-color: var(--wrong-border) !important;
+            color: #fca5a5;
+        }
+
+        /* Szabad szavas / Kódkiegészítő input */
+        .code-prompt-box {
+            background: rgba(9, 13, 22, 0.85);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            border-radius: 12px;
+            padding: 1.15rem;
+            font-family: 'JetBrains Mono', Consolas, monospace;
+            font-size: 0.95rem;
+            color: #e2e8f0;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+            line-height: 1.8;
+        }
+
+        .code-prefix, .code-suffix {
+            color: #94a3b8;
+            white-space: pre-wrap;
+        }
+
+        .code-input {
+            background: rgba(30, 41, 59, 0.9);
+            border: 1px solid rgba(168, 85, 247, 0.5);
+            border-radius: 8px;
+            padding: 0.45rem 0.75rem;
+            font-family: 'JetBrains Mono', Consolas, monospace;
+            font-size: 0.95rem;
+            color: #38bdf8;
+            min-width: 190px;
+            flex: 1;
+            max-width: 340px;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .code-input:focus {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.25);
+            background: rgba(15, 23, 42, 1);
+        }
+
+        .code-input.correct-input {
+            border-color: var(--correct-border) !important;
+            background: var(--correct-bg) !important;
+            color: #6ee7b7 !important;
+        }
+
+        .code-input.wrong-input {
+            border-color: var(--wrong-border) !important;
+            background: var(--wrong-bg) !important;
+            color: #fca5a5 !important;
+        }
+
+        .input-feedback {
+            display: none;
+            margin-top: 0.85rem;
+            font-size: 0.9rem;
+            padding: 0.65rem 0.95rem;
+            border-radius: 8px;
+        }
+
+        .input-feedback.show-correct {
+            display: block;
+            background: rgba(16, 185, 129, 0.12);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            color: #6ee7b7;
+        }
+
+        .input-feedback.show-wrong {
+            display: block;
+            background: rgba(239, 68, 68, 0.12);
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            color: #fca5a5;
+        }
+
+        /* Gombok */
+        .actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 2.25rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #2563eb 0%, #9333ea 100%);
+            color: white;
+            border: none;
+            padding: 0.95rem 2.2rem;
+            font-size: 1rem;
+            font-weight: 700;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px -4px rgba(147, 51, 234, 0.45);
+            transition: all 0.25s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px -4px rgba(147, 51, 234, 0.65);
+        }
+
+        .btn-secondary {
+            background: rgba(30, 41, 59, 0.8);
+            color: var(--text-main);
+            border: 1px solid var(--glass-border);
+            padding: 0.95rem 1.8rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(51, 65, 85, 0.9);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Eredmény kártya */
+        #result-box {
+            display: none;
+            margin-top: 2.25rem;
+            padding: 2rem;
+            background: linear-gradient(145deg, rgba(30, 41, 59, 0.9), rgba(15, 23, 42, 0.95));
+            border: 1px solid rgba(168, 85, 247, 0.45);
+            box-shadow: 0 0 35px rgba(168, 85, 247, 0.2);
+            border-radius: 18px;
+            text-align: center;
+            animation: fadeIn 0.4s ease forwards;
+        }
+
+        .result-score {
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #38bdf8, #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.4rem;
+        }
+
+        .result-msg {
+            color: var(--text-muted);
+            font-size: 1.05rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <span class="badge">Frontend Tudáspróba</span>
+        <h1>HTML & CSS Interaktív Kvíz</h1>
+        <p>Válaszd ki a nehézségi szintet, és teljesítsd a 17 feleletválasztós és kódkiegészítő feladatot!</p>
+    </header>
+
+    <div class="difficulty-selector">
+        <button type="button" class="diff-btn active" data-level="easy">
+            <div class="diff-title">
+                <span>Kezdő</span>
+                <span>🟢</span>
+            </div>
+            <div class="diff-desc">17 feladat: alap tagek, színek, és egyszerű kódkiegészítések.</div>
+        </button>
+
+        <button type="button" class="diff-btn" data-level="medium">
+            <div class="diff-title">
+                <span>Haladó</span>
+                <span>🟡</span>
+            </div>
+            <div class="diff-desc">17 feladat: szemantika, Box Model, Flexbox és CSS deklarációk írása.</div>
+        </button>
+
+        <button type="button" class="diff-btn" data-level="hard">
+            <div class="diff-title">
+                <span>Profi</span>
+                <span>🔴</span>
+            </div>
+            <div class="diff-desc">17 feladat: CSS Grid, stacking context, haladó szelektorok és trükkök.</div>
+        </button>
+    </div>
+
+    <div class="progress-wrapper">
+        <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="progress-fill"></div>
+        </div>
+        <div class="progress-text" id="progress-text">0 / 17 megválaszolva</div>
+    </div>
+
+    <form id="quiz-form">
+        <div id="questions-container"></div>
+
+        <div class="actions">
+            <button type="submit" class="btn-primary">Eredmény kiértékelése</button>
+            <button type="button" class="btn-secondary" id="reset-btn">Újrakezdés</button>
+        </div>
+    </form>
+
+    <div id="result-box"></div>
+</div>
+
+<script>
+    const quizBank = {
+        easy: [
+            {
+                type: "choice",
+                question: "1. Melyik HTML-tag hozza létre a legnagyobb szintű főcímet az oldalon?",
+                options: [
+                    "<code>&lt;h6&gt;</code>",
+                    "<code>&lt;head&gt;</code>",
+                    "<code>&lt;h1&gt;</code>",
+                    "<code>&lt;title&gt;</code>"
+                ],
+                correctIndex: 2
+            },
+            {
+                type: "choice",
+                question: "2. Melyik attribútummal adod meg egy kép (<code>&lt;img&gt;</code>) elérési útját?",
+                options: [
+                    "<code>href</code>",
+                    "<code>src</code>",
+                    "<code>link</code>",
+                    "<code>path</code>"
+                ],
+                correctIndex: 1
+            },
+            {
+                type: "input",
+                question: "3. Egészítsd ki a HTML-kódot úgy, hogy a szöveg kattintható hivatkozásként a <code>https://pelda.hu</code> oldalra mutasson!",
+                prefix: "&lt;a ",
+                suffix: "=\"https://pelda.hu\"&gt;Kattints ide&lt;/a&gt;",
+                placeholder: "attribútum neve...",
+                acceptedAnswers: ["href"],
+                displayAnswer: "href"
+            },
+            {
+                type: "choice",
+                question: "4. Melyik CSS tulajdonság változtatja meg a szöveg színét?",
+                options: [
+                    "<code>text-color</code>",
+                    "<code>font-color</code>",
+                    "<code>color</code>",
+                    "<code>foreground</code>"
+                ],
+                correctIndex: 2
+            },
+            {
+                type: "choice",
+                question: "5. Hogyan hivatkozol CSS-ben egy <code>class=\"kartya\"</code> osztállyal rendelkező elemre?",
+                options: [
+                    "<code>#kartya</code>",
+                    "<code>.kartya</code>",
+                    "<code>*kartya</code>",
+                    "<code>kartya</code>"
+                ],
+                correctIndex: 1
+            },
+            {
+                type: "input",
+                question: "6. Írd be a hiányzó CSS tulajdonságot, amely pirosra állítja a doboz háttérszínét!",
+                prefix: ".doboz { ",
+                suffix: ": red; }",
+                placeholder: "CSS tulajdonság...",
+                acceptedAnswers: ["background-color", "background"],
+                displayAnswer: "background-color"
+            },
+            {
+                type: "choice",
+                question: "7. Melyik HTML-tag szolgál új bekezdés létrehozására?",
+                options: [
+                    "<code>&lt;br&gt;</code>",
+                    "<code>&lt;p&gt;</code>",
+                    "<code>&lt;div&gt;</code>",
+                    "<code>&lt;span&gt;</code>"
+                ],
+                correctIndex: 1
+            },
+            {
+                type: "choice",
+                question: "8. Hogyan teszed félkövérré a szöveget CSS segítségével?",
+                options: [
+                    "<code>font-style: bold;</code>",
+                    "<code>text-decoration: bold;</code>",
+                    "<code>font-weight: bold;</code>",
+                    "<code>font-size: bold;</code>"
+                ],
+                correctIndex: 2
+            },
+            {
+                type: "choice",
+                question: "9. Melyik CSS tulajdonság állítja be az elem belső térközét (a tartalom és a szegély között)?",
+                options: [
+                    "<code>margin</code>",
+                    "<code>spacing</code>",
+                    "<code>padding</code>",
+                    "<code>border-space</code>"
+                ],
+                correctIndex: 2
+            },
+            {
+                type: "input",
+                question: "10. Egészítsd ki a CSS szelektor elejét úgy, hogy az <code>id=\"fomenu\"</code> azonosítójú elemet válassza ki!",
+                prefix: "",
+                suffix: "fomenu { display: flex; }",
+                placeholder: "jel + név vagy csak a jel...",
+                acceptedAnswers: ["#", "#fomenu"],
+                displayAnswer: "#"
+            },
+            {
+                type: "choice",
+                question: "11. Hogyan tudsz számozatlan (felsorolásjeles) listát készíteni HTML-ben?",
+                options: [
+                    "<code>&lt;ol&gt;</code>",
+                    "<code>&lt;li&gt;</code>",
+                    "<code>&lt;ul&gt;</code>",
+                    "<code>&lt;dl&gt;</code>"
+                ],
+                correctIndex: 2
+            },
+            {
+                type: "choice",
+                question: "12. Melyik CSS tulajdonsággal tudod középre igazítani a szöveget egy elemen belül?",
+                options: [
+                    "<code>align: center;</code>",
+                    "<code>font-align: center;</code>",
+                    "<code>text-align: center;</code>",
+                    "<code>center-text: true;</code>"
+                ],
+                correctIndex: 2
+            },
+            {
+                type: "input",
+                question: "13. Írd be a hiányzó HTML-tag nevét (kacsacsőrök nélkül vagy velük együtt), amely egyszerű sortörést szúr be a szövegbe!",
+                prefix: "Első sor",
+                suffix: "Második sor",
+                placeholder: "pl. br vagy <br>",
+                acceptedAnswers: ["br", "<br>", "<br/>", "<br />"],
+                displayAnswer: "<br>"
+            },
+            {
+                type: "choice",
+                question: "14. Melyik CSS tulajdonsággal kerekítheted le egy doboz sarkait?",
+                options: [
+                    "<code>corner-radius</code>",
+                    "<code>border-round</code>",
+                    "<code>border-radius</code>",
+                    "<code>box-curve</code>"
+                ],
+                correctIndex: 2
+            },
+            {
+                type: "choice",
+                question: "15. Melyik HTML-tagbe kerül az oldal látható tartalma?",
+                options: [
+                    "<code>&lt;head&gt;</code>",
+                    "<code>&lt;body&gt;</code>",
+                    "<code>&lt;meta&gt;</code>",
+                    "<code>&lt;html&gt;</code>"
+                ],
+                correctIndex: 1
+            },
+            {
+                type: "input",
+                question: "16. Egészítsd ki a CSS szabályt úgy, hogy eltűnjön a linkek aláhúzása!",
+                prefix: "a { text-decoration: ",
+                suffix: "; }",
+                placeholder: "érték...",
+                acceptedAnswers: ["none"],
+                displayAnswer: "none"
+            },
+            {
+                type: "choice",
+                question: "17. Melyik CSS tulajdonság határozza meg a betűk méretét?",
+                options: [
+                    "<code>text-size</code>",
+                    "<code>font-size</code>",
+                    "<code>size</code>",
+                    "<code>letter-size</code>"
+                ],
+                correctIndex: 1
+            }
+        ],
+        medium: [
+            {
+                type: "choice",
+                question: "1. Melyik HTML-elem használata a legmegfelelőbb egy navigációs menü fő hivatkozásainak szemantikus csoportosításához?",
+                options: [
+                    "<code>&lt;nav&gt;</code>",
+                    "<code>&lt;header&gt;</code>",
+                    "<code>&lt;section&gt;</code>",
+                    "<code>&lt;aside&gt;</code>"
+                ],
+                correctIndex: 0
+            },
+            {
+                type: "choice",
+                question: "2. Mi történik egy elem elrendezésével, ha a CSS-ben a <code>box-sizing: border-box;</code> tulajdonságot alkalmazod rajta?",
+                options: [
+                    "A külső margó (margin) is beleszámít az elem teljes szélességébe.",
+                    "A belső térköz és a szegély beleszámít a szélességbe.",
+                    "Az elem automatikusan középre igazodik a szülőelemén belül.",
+                    "A böngésző figyelmen kívül hagyja a megadott magasságot (height)."
+                ],
+                correctIndex: 1
+            },
+            {
+                type: "input",
+                question: "3. Egészítsd ki a <code>&lt;label&gt;</code> címkét úgy, hogy rákattintva az <code>id=\"nev\"</code> azonosítójú mező kapja meg a fókuszt!",
+                prefix: "&lt;label ",
+                suffix: "=\"nev\"&gt;Név:&lt;/label&gt; &lt;input id=\"nev\" type=\"text\"&gt;",
+                placeholder: "attribútum...",
+                acceptedAnswers: ["for"],
+                displayAnswer: "for"
+            },
+            {
+                type: "choice",
+                question: "4. Az alábbi CSS szelektorok közül melyik rendelkezik a legmagasabb specificitással (erősséggel)?",
+                options: [
+                    "<code>.tartalom .szoveg p</code>",
+                    "<code>div#fo-tartalom</code>",
+                    "<code>#fo-tartalom .szoveg</code>",
+                    "<code>body main section article</code>"
+                ],
+                correctIndex: 2
+            },
+            {
+                type: "choice",
+                question: "5. Mi a fő különbség a <code>display: none;</code> és a <code>visibility: hidden;</code> CSS deklarációk működése között?",
+                options: [
+                    "A <code>display: none;</code> eltávolítja az elem helyét is az elrendezésből.",
+                    "A <code>visibility: hidden;</code> törli az elemet a DOM-fából.",
+                    "A <code>display: none;</code> csak a szöveget rejti el, a hátteret nem.",
+                    "Nincs különbség, mindkettő pontosan ugyanazt eredményezi."
+                ],
+                correctIndex: 0
+            },
+            {
+                type: "input",
+                question: "6. Írd be a hiányzó értéket, hogy a hivatkozás új böngészőlapon nyíljon meg!",
+                prefix: "&lt;a href=\"https://google.com\" target=\"",
+                suffix: "\" rel=\"noopener\"&gt;Google&lt;/a&gt;",
+                placeholder: "érték...",
+                acceptedAnswers: ["_blank"],
+                displayAnswer: "_blank"
+            },
+            {
+                type: "choice",
+                question: "7. Egy Flexbox konténerben (<code>display: flex;</code>), ahol a <code>flex-direction: column;</code> van beállítva, melyik tulajdonság igazítja az elemeket vízszintesen középre?",
+                options: [
+                    "<code>justify-content: center;</code>",
+                    "<code>text-align: center;</code>",
+                    "<code>align-items: center;</code>",
+                    "<code>vertical-align: middle;</code>"
+                ],
+                correctIndex: 2
+            },
+            {
+                type: "choice",
+                question: "8. Melyik <code>&lt;link&gt;</code> szintaxis a helyes egy külső CSS stíluslap beágyazásához a HTML dokumentum <code>&lt;head&gt;</code> részében?",
+                options: [
+                    "<code>&lt;link src=\"style.css\" type=\"css\"&gt;</code>",
+                    "<code>&lt;link rel=\"stylesheet\" href=\"style.css\"&gt;</code>",
+                    "<code>&lt;style href=\"style.css\" rel=\"stylesheet\"&gt;</code>",
+                    "<code>&lt;link href=\"style.css\" media=\"css\"&gt;</code>"
+                ],
+                correctIndex: 1
+            },
+            {
+                type: "input",
+                question: "9. Írd be annak a viszonylagos CSS mértékegységnek a nevét, amely mindig a gyökérelem (<code>&lt;html&gt;</code>) betűméretéhez igazodik!",
+                prefix: "h2 { font-size: 1.5",
+                suffix: "; }",
+                placeholder: "mértékegység...",
+                acceptedAnswers: ["rem"],
+                displayAnswer: "rem"
+            },
+            {
+                type: "choice",
+                question: "10. Melyik attribútumok megadása elengedhetetlen egy <code>&lt;img&gt;</code> elemnél a megfelelő akadálymentesség és a layout elmozdulásának elkerülése érdekében?",
+                options: [
+                    "<code>src</code>, <code>title</code>, <code>size</code> és <code>align</code>",
+                    "<code>href</code>, <code>alt</code>, <code>scale</code> és <code>ratio</code>",
+                    "<code>src</code>, <code>alt</code>, <code>width</code> és <code>height</code>",
+                    "<code>url</code>, <code>description</code>, <code>x</code> és <code>y</code>"
+                ],
+                correctIndex: 2
+            },
+            {
+                type: "choice",
+                question: "11. Mi a különbség a <code>position: relative;</code> és a <code>position: absolute;</code> között?",
+                options: [
+                    "A <code>relative</code> az eredeti helyéhez képest tolja el az elemet, az <code>absolute</code> pedig a legközelebbi pozicionált őséhez képest.",
+                    "A <code>relative</code> kiveszi az elemet a dokumentumfolyamból, az <code>absolute</code> pedig benne hagyja.",
+                    "Az <code>absolute</code> mindig a képernyőhöz rögzíti az elemet görgetéskor.",
+                    "Nincs különbség, ha a <code>top</code> és <code>left</code> értéke 0."
+                ],
+                correctIndex: 0
+            },
+            {
+                type: "choice",
+                question: "12. Melyik pszeudo-osztály aktiválódik, amikor a felhasználó az egérmutatót egy elem fölé viszi?",
+                options: [
+                    "<code>:focus</code>",
+                    "<code>:active</code>",
+                    "<code>:hover</code>",
+                    "<code>:visited</code>"
+                ],
+                correctIndex: 2
+            },
+            {
+                type: "input",
+                question: "13. Egészítsd ki a Flexbox konténert úgy, hogy egységesen <code>16px</code> térköz legyen az elemek között!",
+                prefix: ".flex-box { display: flex; ",
+                suffix: ": 16px; }",
+                placeholder: "tulajdonság...",
+                acceptedAnswers: ["gap"],
+                displayAnswer: "gap"
+            },
+            {
+                type: "choice",
+                question: "14. Mit jelent a <code>vh</code> mértékegység a CSS-ben?",
+                options: [
+                    "A szülőelem magasságának 1%-át.",
+                    "A böngészőablak (viewport) látható magasságának 1%-át.",
+                    "A képernyő teljes fizikai felbontásának 1%-át.",
+                    "A dokumentum teljes görgethető magasságának 1%-át."
+                ],
+                correctIndex: 1
+            },
+            {
+                type: "choice",
+                question: "15. Melyik HTML-elem szolgál egy önálló, újrafelhasználható tartalmi egység (pl. blogbejegyzés vagy hírkártya) jelölésére?",
+                options: [
+                    "<code>&lt;article&gt;</code>",
+                    "<code>&lt;span&gt;</code>",
+                    "<code>&lt;aside&gt;</code>",
+                    "<code>&lt;figure&gt;</code>"
+                ],
+                correctIndex: 0
+            },
+            {
+                type: "input",
+                question: "16. Írd be a hiányzó kombinátort, amely kizárólag a <code>.menu</code> közvetlen gyermekeként lévő <code>&lt;li&gt;</code> elemeket választja ki!",
+                prefix: ".menu ",
+                suffix: " li { list-style: none; }",
+                placeholder: "kombinátor jel...",
+                acceptedAnswers: [">"],
+                displayAnswer: ">"
+            },
+            {
+                type: "choice",
+                question: "17. Melyik <code>&lt;input&gt;</code> típus gondoskodik beépített e-mail formátum ellenőrzésről űrlap beküldésekor?",
+                options: [
+                    "<code>type=\"mail\"</code>",
+                    "<code>type=\"email\"</code>",
+                    "<code>type=\"text-email\"</code>",
+                    "<code>type=\"address\"</code>"
+                ],
+                correctIndex: 1
+            }
+        ],
+        hard: [
+            {
+                type: "choice",
+                question: "1. Mi a különbség a <code>:nth-child(2)</code> és a <code>:nth-of-type(2)</code> pszeudo-osztályok között, ha egy <code>&lt;div&gt;</code>-ben először egy <code>&lt;h2&gt;</code>, majd két <code>&lt;p&gt;</code> elem van?",
+                options: [
+                    "A <code>p:nth-child(2)</code> az első bekezdést választja ki, a <code>p:nth-of-type(2)</code> pedig a másodikat.",
+                    "Mindkettő a második <code>&lt;p&gt;</code> elemet választja ki.",
+                    "A <code>p:nth-of-type(2)</code> nem talál egyezést, mert a <code>&lt;h2&gt;</code> megzavarja a számlálást.",
+                    "A <code>:nth-of-type</code> csak osztályokra működik, HTML tagekre nem."
+                ],
+                correctIndex: 0
+            },
+            {
+                type: "choice",
+                question: "2. Hogyan működik a CSS Grid <code>grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));</code> deklarációja?",
+                options: [
+                    "Fixen 250px széles oszlopokat hoz létre, és görgetősávot tesz ki, ha nem férnek el.",
+                    "Annyi legalább 250px-es oszlopot tesz egymás mellé, amennyi kifér, a maradék helyet pedig egyenlően elosztja köztük.",
+                    "Mindig pontosan 1 oszlopot jelenít meg mobilon és 4 oszlopot asztali gépen.",
+                    "Összenyomja az elemeket 250px alá, ha keskenyebb a képernyő."
+                ],
+                correctIndex: 1
+            },
+            {
+                type: "choice",
+                question: "3. Miért nem működik a <code>z-index: 9999;</code> egy olyan elemen, amelynek nincs beállítva a <code>position</code> tulajdonsága (tehát <code>position: static</code>)?",
+                options: [
+                    "Mert a <code>z-index</code> maximum értéke 1000 lehet.",
+                    "Mert a <code>z-index</code> csak pozicionált elemeken (pl. <code>relative</code>, <code>absolute</code>, <code>fixed</code>, <code>sticky</code>) vagy Flex/Grid gyermekeken érvényesül.",
+                    "Mert a böngésző csak negatív <code>z-index</code> értékeket támogat static elemeken.",
+                    "Mert kötelező mellé az <code>overflow: hidden;</code> megadása is."
+                ],
+                correctIndex: 1
+            },
+            {
+                type: "choice",
+                question: "4. Mi történik két egymás alatt elhelyezkedő blokkszintű elem függőleges külső margójával (<code>margin-bottom: 30px;</code> és <code>margin-top: 20px;</code>) normál dokumentumfolyamban?",
+                options: [
+                    "Összeadódnak, így 50px távolság lesz közöttük.",
+                    "Margin collapsing lép fel: a két margó összeolvad, és a nagyobbik (30px) érvényesül.",
+                    "Kioltják egymást, így 0px lesz a távolság.",
+                    "A kisebbik érték (20px) írja felül a nagyobbat."
+                ],
+                correctIndex: 1
+            },
+            {
+                type: "input",
+                question: "5. Egészítsd ki a modern CSS szelektort úgy, hogy kiválassza a <code>.card</code> szülőelemet, ha az tartalmaz <code>img</code> elemet!",
+                prefix: ".card:",
+                suffix: "(img) { padding-top: 0; }",
+                placeholder: "pszeudo-osztály...",
+                acceptedAnswers: ["has"],
+                displayAnswer: "has"
+            },
+            {
+                type: "choice",
+                question: "6. Mi a különbség a <code>flex-basis: 0;</code> és a <code>flex-basis: auto;</code> között egy Flexbox elemnél, ha a <code>flex-grow: 1;</code> is be van állítva?",
+                options: [
+                    "A <code>flex-basis: 0;</code> figyelmen kívül hagyja a tartalom méretét és egyenlően osztja el a teret, míg az <code>auto</code> előbb a tartalom méretét veszi alapul.",
+                    "A <code>flex-basis: 0;</code> elrejti az elemet, míg az <code>auto</code> megjeleníti.",
+                    "Nincs különbség, ha a <code>flex-grow</code> értéke 1.",
+                    "Az <code>auto</code> csak oszlopos elrendezésben működik."
+                ],
+                correctIndex: 0
+            },
+            {
+                type: "input",
+                question: "7. Írd be annak a CSS függvénynek a nevét, amellyel minimum, ideális és maximum érték között skálázhatod a betűméretet!",
+                prefix: "h1 { font-size: ",
+                suffix: "(1.5rem, 3vw, 3rem); }",
+                placeholder: "függvény neve...",
+                acceptedAnswers: ["clamp"],
+                displayAnswer: "clamp"
+            },
+            {
+                type: "choice",
+                question: "8. Melyik HTML5 elem tartalma NEM jelenik meg azonnal az oldalon betöltéskor, hanem JavaScripttel klónozható és jeleníthető meg később?",
+                options: [
+                    "<code>&lt;hidden&gt;</code>",
+                    "<code>&lt;template&gt;</code>",
+                    "<code>&lt;noscript&gt;</code>",
+                    "<code>&lt;datalist&gt;</code>"
+                ],
+                correctIndex: 1
+            },
+            {
+                type: "choice",
+                question: "9. Mit jelent a <code>:where(.btn, .link)</code> szelektor specificitása a <code>:is(.btn, .link)</code> szelektorhoz képest?",
+                options: [
+                    "A <code>:where()</code> specificitása mindig 0, míg az <code>:is()</code> átveszi a benne lévő legerősebb szelektor specificitását.",
+                    "A <code>:where()</code> erősebb, mint egy <code>id</code> szelektor.",
+                    "Mindkettőnek pontosan ugyanakkora a specificitása.",
+                    "A <code>:where()</code> csak média lekérdezéseken belül használható."
+                ],
+                correctIndex: 0
+            },
+            {
+                type: "choice",
+                question: "10. Melyik CSS tulajdonsággal akadályozhatod meg, hogy egy görgethető doboz (pl. modális ablak) végére érve a háttérben lévő oldal is elkezdjen gördülni?",
+                options: [
+                    "<code>scroll-behavior: stop;</code>",
+                    "<code>overscroll-behavior: contain;</code>",
+                    "<code>overflow-anchor: none;</code>",
+                    "<code>touch-action: lock;</code>"
+                ],
+                correctIndex: 1
+            },
+            {
+                type: "choice",
+                question: "11. Miért nem működik a <code>position: sticky; top: 0;</code> egy elemen, ha valamelyik szülőelemén <code>overflow: hidden;</code> van beállítva?",
+                options: [
+                    "Mert az <code>overflow: hidden;</code> új görgetési kontextust hoz létre, amelyhez képest a sticky elem rögzül.",
+                    "Mert a <code>sticky</code> csak <code>position: fixed;</code> mellett érvényes.",
+                    "Mert a <code>top: 0;</code> helyett <code>bottom: 0;</code> szükséges.",
+                    "Mert a <code>sticky</code> nem támogatja a blokkszintű elemeket."
+                ],
+                correctIndex: 0
+            },
+            {
+                type: "choice",
+                question: "12. Mi a különbség az <code>opacity: 0;</code> és a <code>visibility: hidden;</code> között kattinthatóság (pointer events) szempontjából?",
+                options: [
+                    "Az <code>opacity: 0;</code> elem továbbra is fogadja a kattintásokat, míg a <code>visibility: hidden;</code> nem.",
+                    "Egyik sem fogad kattintásokat.",
+                    "A <code>visibility: hidden;</code> fogadja a kattintásokat, az <code>opacity: 0;</code> nem.",
+                    "Mindkettő eltávolítja az elemet a képernyőolvasók elől is."
+                ],
+                correctIndex: 0
+            },
+            {
+                type: "input",
+                question: "13. Egészítsd ki a CSS szabályt úgy, hogy az elem átengedje a kattintásokat az alatta lévő rétegre!",
+                prefix: ".overlay { pointer-events: ",
+                suffix: "; }",
+                placeholder: "érték...",
+                acceptedAnswers: ["none"],
+                displayAnswer: "none"
+            },
+            {
+                type: "choice",
+                question: "14. Mi történik egy <code>position: fixed;</code> gyermekelemmel, ha a szülőelemén <code>transform: translateX(10px);</code> van alkalmazva?",
+                options: [
+                    "Semmi, továbbra is a böngészőablakhoz (viewport) rögzül.",
+                    "A szülőelem új tartalmazó blokkot (containing block) hoz létre, így a <code>fixed</code> elem hozzá képest pozicionálódik.",
+                    "A <code>fixed</code> elem eltűnik a képernyőről.",
+                    "A böngésző automatikusan <code>static</code>-ra állítja vissza."
+                ],
+                correctIndex: 1
+            },
+            {
+                type: "input",
+                question: "15. Írd be a hiányzó CSS tulajdonságot, amellyel egy <code>&lt;img&gt;</code> elem torzulás nélkül tölti ki a dobozát!",
+                prefix: "img.banner { width: 100%; height: 300px; ",
+                suffix: ": cover; }",
+                placeholder: "tulajdonság...",
+                acceptedAnswers: ["object-fit"],
+                displayAnswer: "object-fit"
+            },
+            {
+                type: "choice",
+                question: "16. Mi a szerepe a <code>content: \"\";</code> tulajdonságnak egy <code>::before</code> vagy <code>::after</code> pszeudo-elemnél?",
+                options: [
+                    "Csak szöveges tartalom beszúrására kötelező.",
+                    "Enélkül a pszeudo-elem egyáltalán nem jön létre és nem jelenik meg az oldalon.",
+                    "Beállítja az elem alapértelmezett szélességét.",
+                    "Eltünteti az eredeti elem szövegét."
+                ],
+                correctIndex: 1
+            },
+            {
+                type: "input",
+                question: "17. Írd be a hiányzó CSS at-rule nevét (<code>@</code> jellel együtt), amellyel egyedi CSS változók típusát definiálhatod!",
+                prefix: "",
+                suffix: " --main-color { syntax: '<color>'; inherits: true; initial-value: #38bdf8; }",
+                placeholder: "pl. @property",
+                acceptedAnswers: ["@property"],
+                displayAnswer: "@property"
+            }
+        ]
+    };
+
+    let currentLevel = 'easy';
+    const questionsContainer = document.getElementById("questions-container");
+    const quizForm = document.getElementById("quiz-form");
+    const resultBox = document.getElementById("result-box");
+    const resetBtn = document.getElementById("reset-btn");
+    const diffButtons = document.querySelectorAll(".diff-btn");
+    const progressFill = document.getElementById("progress-fill");
+    const progressText = document.getElementById("progress-text");
+
+    function updateProgress() {
+        const currentQuestions = quizBank[currentLevel];
+        const total = currentQuestions.length;
+        let answered = 0;
+
+        currentQuestions.forEach((item, qIndex) => {
+            if (item.type === "input") {
+                const textInput = document.querySelector(`input[name="question-input-${qIndex}"]`);
+                if (textInput && textInput.value.trim() !== "") {
+                    answered++;
+                }
+            } else {
+                const selectedRadio = document.querySelector(`input[name="question-${qIndex}"]:checked`);
+                if (selectedRadio) {
+                    answered++;
+                }
+            }
+        });
+
+        const percent = (answered / total) * 100;
+        progressFill.style.width = `${percent}%`;
+        progressText.textContent = `${answered} / ${total} megválaszolva`;
+    }
+
+    function renderQuiz() {
+        const currentQuestions = quizBank[currentLevel];
+        questionsContainer.innerHTML = "";
+        resultBox.style.display = "none";
+
+        currentQuestions.forEach((item, qIndex) => {
+            const card = document.createElement("div");
+            card.className = "question-card";
+            card.style.animationDelay = `${qIndex * 0.03}s`;
+
+            if (item.type === "input") {
+                const tag = document.createElement("span");
+                tag.className = "q-type-tag";
+                tag.textContent = "✍️ Kódkiegészítés";
+                card.appendChild(tag);
+            }
+
+            const title = document.createElement("div");
+            title.className = "question-title";
+            title.innerHTML = item.question;
+            card.appendChild(title);
+
+            if (item.type === "input") {
+                const promptBox = document.createElement("div");
+                promptBox.className = "code-prompt-box";
+
+                if (item.prefix) {
+                    const prefixSpan = document.createElement("span");
+                    prefixSpan.className = "code-prefix";
+                    prefixSpan.innerHTML = item.prefix;
+                    promptBox.appendChild(prefixSpan);
+                }
+
+                const input = document.createElement("input");
+                input.type = "text";
+                input.className = "code-input";
+                input.name = `question-input-${qIndex}`;
+                input.placeholder = item.placeholder || "Írd ide a választ...";
+                input.autocomplete = "off";
+                input.spellcheck = false;
+                input.addEventListener("input", updateProgress);
+                promptBox.appendChild(input);
+
+                if (item.suffix) {
+                    const suffixSpan = document.createElement("span");
+                    suffixSpan.className = "code-suffix";
+                    suffixSpan.innerHTML = item.suffix;
+                    promptBox.appendChild(suffixSpan);
+                }
+
+                card.appendChild(promptBox);
+
+                const feedbackDiv = document.createElement("div");
+                feedbackDiv.className = "input-feedback";
+                feedbackDiv.id = `feedback-${qIndex}`;
+                card.appendChild(feedbackDiv);
+            } else {
+                const optionsDiv = document.createElement("div");
+                optionsDiv.className = "options";
+
+                item.options.forEach((optText, oIndex) => {
+                    const label = document.createElement("label");
+                    label.className = "option-label";
+                    label.dataset.qIndex = qIndex;
+                    label.dataset.oIndex = oIndex;
+
+                    const radio = document.createElement("input");
+                    radio.type = "radio";
+                    radio.name = `question-${qIndex}`;
+                    radio.value = oIndex;
+                    radio.addEventListener("change", updateProgress);
+
+                    const span = document.createElement("span");
+                    span.innerHTML = optText;
+
+                    label.appendChild(radio);
+                    label.appendChild(span);
+                    optionsDiv.appendChild(label);
+                });
+
+                card.appendChild(optionsDiv);
+            }
+
+            questionsContainer.appendChild(card);
+        });
+
+        updateProgress();
+    }
+
+    diffButtons.forEach(btn => {
+        btn.addEventListener("click", () => {
+            diffButtons.forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            currentLevel = btn.dataset.level;
+            renderQuiz();
+        });
+    });
+
+    quizForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const currentQuestions = quizBank[currentLevel];
+        let score = 0;
+
+        currentQuestions.forEach((item, qIndex) => {
+            if (item.type === "input") {
+                const input = document.querySelector(`input[name="question-input-${qIndex}"]`);
+                const feedbackDiv = document.getElementById(`feedback-${qIndex}`);
+                input.classList.remove("correct-input", "wrong-input");
+                feedbackDiv.className = "input-feedback";
+
+                const userVal = input.value.trim().toLowerCase().replace(/\s+/g, " ");
+                const isCorrect = item.acceptedAnswers.some(ans => ans.toLowerCase() === userVal);
+
+                if (isCorrect) {
+                    score++;
+                    input.classList.add("correct-input");
+                    feedbackDiv.classList.add("show-correct");
+                    feedbackDiv.innerHTML = `✅ Helyes válasz! (<code>${item.displayAnswer}</code>)`;
+                } else {
+                    input.classList.add("wrong-input");
+                    feedbackDiv.classList.add("show-wrong");
+                    feedbackDiv.innerHTML = `❌ Helytelen. A jó válasz: <code>${item.displayAnswer}</code>`;
+                }
+            } else {
+                const selectedInput = document.querySelector(`input[name="question-${qIndex}"]:checked`);
+                const labels = document.querySelectorAll(`.option-label[data-q-index="${qIndex}"]`);
+
+                labels.forEach(label => {
+                    label.classList.remove("correct", "wrong");
+                    const oIndex = parseInt(label.dataset.oIndex, 10);
+
+                    if (oIndex === item.correctIndex) {
+                        label.classList.add("correct");
+                    }
+                });
+
+                if (selectedInput) {
+                    const chosenIndex = parseInt(selectedInput.value, 10);
+                    if (chosenIndex === item.correctIndex) {
+                        score++;
+                    } else {
+                        const wrongLabel = document.querySelector(`.option-label[data-q-index="${qIndex}"][data-o-index="${chosenIndex}"]`);
+                        if (wrongLabel) {
+                            wrongLabel.classList.add("wrong");
+                        }
+                    }
+                }
+            }
+        });
+
+        const percentage = Math.round((score / currentQuestions.length) * 100);
+        let feedback = "";
+        if (percentage === 100) feedback = "Tökéletes munka! Igazi frontend mester vagy! 🚀";
+        else if (percentage >= 70) feedback = "Szép eredmény! Nagyon stabilak az alapjaid. 🔥";
+        else if (percentage >= 40) feedback = "Jó kezdet! Nézd át a pirossal jelölt kérdéseket. 💪";
+        else feedback = "Ne csüggedj, gyakorlás teszi a mestert! Próbáld újra! 📚";
+
+        resultBox.style.display = "block";
+        resultBox.innerHTML = `
+            <div class="result-score">${score} / ${currentQuestions.length} pont (${percentage}%)</div>
+            <div class="result-msg">${feedback}</div>
+        `;
+        resultBox.scrollIntoView({ behavior: "smooth" });
+    });
+
+    resetBtn.addEventListener("click", () => {
+        renderQuiz();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    renderQuiz();
+</script>
+
+</body>
+</html>
